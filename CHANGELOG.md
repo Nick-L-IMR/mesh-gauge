@@ -5,6 +5,11 @@ bar and the imprint is the entry it belongs to; the `.scanruler` projects it
 saves carry the same number as `appVersion`. How a release is cut is in
 `docs/development.md` under "Releases".
 
+## Unreleased
+
+- **Mesh Gauge for macOS** (2026-11-28). Package the measurement workspaces
+  and their workers as a standalone, offline Apple Silicon app.
+
 ## 0.11.3 — 2026-11-27
 
 - **Best fit no longer stops short on flat parts out of CAD** (2026-11-27).

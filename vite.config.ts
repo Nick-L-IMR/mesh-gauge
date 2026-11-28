@@ -11,7 +11,16 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 }
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    ...(process.env.VITE_MESH_GAUGE === '1' ? [{
+      name: 'mesh-gauge-title',
+      transformIndexHtml(html: string) {
+        return html.replaceAll('ScanRuler by CNC Kitchen', 'Mesh Gauge')
+          .replace(/^\s*<link rel="icon"[^\n]+\n/gm, '\n')
+      },
+    }] : []),
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },

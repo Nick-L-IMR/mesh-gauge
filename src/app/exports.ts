@@ -25,8 +25,9 @@ import type { SceneManager } from '../viewer/SceneManager'
  *  in the page — and the object URL outlives it by long enough for the
  *  download to start, then goes. The support card is asked for after the
  *  click, so the file never waits on it. */
-export const saveFile = (name: string, blob: Blob) => {
+export const saveFile = (name: string, blob: Blob, trackDownload?: (url: string) => Promise<DesktopDownloadState>) => {
   const url = URL.createObjectURL(blob)
+  const download = trackDownload?.(url)
   const a = document.createElement('a')
   a.href = url
   a.download = name
@@ -34,8 +35,10 @@ export const saveFile = (name: string, blob: Blob) => {
   document.body.appendChild(a)
   a.click()
   a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  if (download) void download.then(() => URL.revokeObjectURL(url))
+  else setTimeout(() => URL.revokeObjectURL(url), 10_000)
   useSupportAsk.getState().ask()
+  return download
 }
 
 /** The stem every export is built on: the project's name, else the scan's

@@ -13,6 +13,7 @@ import { progressPhaseText, useTaskActivity } from '../state/taskActivity'
 import { useDeviation } from '../state/deviationStore'
 import { useThickness } from '../state/thicknessStore'
 import { useFlat } from '../state/flatStore'
+import { DESKTOP_BUILD } from '../version'
 
 export function StatusStrip() {
   const busy = useStore((s) => s.busy)
@@ -83,11 +84,13 @@ export function StatusStrip() {
       <button
         className="stripimprint"
         onClick={() => openImprint(true)}
-        title="Impressum & Datenschutzerklärung"
+        title={DESKTOP_BUILD ? 'About Mesh Gauge' : 'Impressum & Datenschutzerklärung'}
       >
-        § <span className="btxt">IMPRINT</span>
+        § <span className="btxt">{DESKTOP_BUILD ? 'ABOUT' : 'IMPRINT'}</span>
       </button>
-      <a href="https://www.cnckitchen.com" target="_blank" rel="noreferrer" data-test="local-note">
+      {DESKTOP_BUILD ? (
+        <div data-test="local-note">LOCAL ONLY<span className="ltxt"> · FILES STAY ON THIS MAC</span></div>
+      ) : <a href="https://www.cnckitchen.com" target="_blank" rel="noreferrer" data-test="local-note">
         {agentConnected ? (
           <>
             AGENT CONNECTED<span className="ltxt"> · WHAT IT READS GOES TO ITS AI MODEL</span>
@@ -97,7 +100,7 @@ export function StatusStrip() {
             LOCAL ONLY<span className="ltxt"> · FILES NEVER LEAVE YOUR BROWSER</span>
           </>
         )}
-      </a>
+      </a>}
     </footer>
   )
 }

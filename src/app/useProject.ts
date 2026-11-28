@@ -27,7 +27,7 @@ import {
   sessionIsDirty,
   type SourceFiles,
 } from './project'
-import { APP_VERSION } from '../version'
+import { APP_VERSION, DESKTOP_BUILD } from '../version'
 import { useRecovery } from './useRecovery'
 import type { PackedProject } from '../commands/host'
 import type { ImportQueue } from './importQueue'
@@ -93,7 +93,7 @@ export function useProject({
 
   /** The session as a project file, and the session marked saved — what
    *  Save Project downloads and project.save hands back. */
-  const packProject = () => imports.run(async (): Promise<PackedProject> => {
+  const packProject = (saveToMac = false) => imports.run(async (): Promise<PackedProject> => {
     const store = useStore.getState()
     if (!projectHasContent(sources.current)) return { error: 'There is nothing to save yet — no scan, image or work.' }
     store.setError(null)
@@ -103,12 +103,23 @@ export function useProject({
       const { manifest, members } = snapshot
       const bytes = await client().pack(manifest, members)
       const stem = projectStem(store.projectName, store.fileName, useFlat.getState().imageName)
+      const name = `${stem}.${PROJECT_EXTENSION}`
+      if (saveToMac) {
+        const trackDownload = window.meshGauge?.trackDownload
+        if (!trackDownload) throw new Error('The desktop save dialog is unavailable.')
+        const result = await saveFile(name, new Blob([bytes as BlobPart], { type: 'application/zip' }), trackDownload)
+        if (result === 'cancelled') {
+          useStore.setState({ busy: false, statusText: 'Save cancelled.' })
+          return { error: 'Save cancelled.' }
+        }
+        if (result !== 'completed') throw new Error('The download did not complete.')
+      }
       recovery.markSaved(snapshot)
       useStore.setState({
         busy: false,
         statusText: `Project saved — ${(bytes.byteLength / 1e6).toFixed(1)} MB.`,
       })
-      return { name: `${stem}.${PROJECT_EXTENSION}`, bytes }
+      return { name, bytes }
     } catch (e) {
       if (projectClient.current?.dead) projectClient.current = null
       useStore.setState({ busy: false, statusText: '' })
@@ -118,8 +129,8 @@ export function useProject({
     }
   })
 
-  const saveProject = () => packProject().then((packed) => {
-    if ('bytes' in packed) saveFile(packed.name, new Blob([packed.bytes as BlobPart], { type: 'application/zip' }))
+  const saveProject = () => packProject(DESKTOP_BUILD).then((packed) => {
+    if (!DESKTOP_BUILD && 'bytes' in packed) saveFile(packed.name, new Blob([packed.bytes as BlobPart], { type: 'application/zip' }))
   })
 
   /** Open a project in place of the session — after asking, when there is

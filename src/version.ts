@@ -5,3 +5,5 @@
 // bump of that one field and a tag (docs/development.md, "Releases").
 
 export const APP_VERSION: string = __APP_VERSION__
+export const DESKTOP_BUILD = import.meta.env?.VITE_MESH_GAUGE === '1'
+export const APP_NAME = DESKTOP_BUILD ? 'Mesh Gauge' : 'ScanRuler'

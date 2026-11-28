@@ -61,6 +61,7 @@ import { StatusStrip } from './ui/StatusStrip'
 import { BusyOverlay } from './ui/BusyOverlay'
 import { ImprintModal } from './ui/Imprint'
 import { SettingsModal } from './ui/SettingsModal'
+import { DESKTOP_BUILD } from './version'
 import { UnitsModal } from './ui/UnitsModal'
 import { SupportAsk, SupportCard } from './ui/SupportCard'
 import { ViewBar } from './ui/ViewBar'
@@ -1875,7 +1876,7 @@ function Workbench() {
               the stage and both go with it; the 2D sheet has no surface for
               the bar's switches to act on. */}
           <div className="stagecorner">
-            {!picking && <SupportCard />}
+            {!DESKTOP_BUILD && !picking && <SupportCard />}
             {!picking && !onFlat && <ViewBar partKeys={active?.partKeys} sideKeys={active?.viewKeys} scanKey={active?.scanKey} hideModelKeys={active?.hideModelKeys} viewDirection={() => sceneRef.current?.viewDirection() ?? [0, 0, -1]} stageCentre={() => sceneRef.current?.stageCentre() ?? [0, 0, 0]} />}
           </div>
           {/* With no card on the stage any more, the step that is still
@@ -1945,10 +1946,10 @@ function Workbench() {
       <StatusStrip />
       {/* First of the windows: same height, so a question it comes up against
           stays on top of it. */}
-      <SupportAsk />
+      {!DESKTOP_BUILD && <SupportAsk />}
       <SettingsModal />
       <UnitsModal />
-      <AgentDataWarning />
+      {!DESKTOP_BUILD && <AgentDataWarning />}
       <ImprintModal />
     </div>
   )

@@ -17,6 +17,7 @@ import { betaOn, betaPlugins, pluginEnabled, plugins, setBetaOn } from '../plugi
 import { useHintPrefs } from '../state/hintStore'
 import { UI_THEMES, usePrefs } from '../state/prefsStore'
 import { useStore } from '../state/store'
+import { DESKTOP_BUILD } from '../version'
 import { LINE_MAX, LINE_MIN, LINE_STEP } from '../viewer/lineWidths'
 import { MARK_SIZE_MAX, MARK_SIZE_MIN, MARK_SIZE_STEP } from '../viewer/markSize'
 import { SCHEMES, schemeById } from '../viewer/navSchemes'
@@ -507,94 +508,98 @@ export function SettingsModal() {
           </span>
         </label>
 
-        <h3>Agents</h3>
-        <label className="checkrow settings-check">
-          <input
-            type="checkbox"
-            data-test="toggle-agent-link"
-            checked={agentLink}
-            onChange={(e) => setAgentLink(e.target.checked)}
-          />
-          <span>
-            <b>Local agent connection</b> — let an AI agent on this computer (Claude Code, Claude
-            Desktop, Cursor …) drive this tab through its ScanRuler tools, the scanruler-mcp server.
-            You watch every step here and can undo it. <b>Your data no longer stays on this
-            computer:</b> what the agent reads — measurements, reports, pictures of the part, file
-            names, notes — is processed by the agent and goes to its model’s provider, unless the
-            model runs on this computer. ScanRuler itself sends nothing anywhere; the connection is
-            to 127.0.0.1.
-          </span>
-        </label>
-        <div className="setting">
-          <label htmlFor="agentport">Port</label>
-          <NumberInput
-            id="agentport"
-            data-test="agent-port"
-            min={1}
-            max={65535}
-            value={agentPort}
-            onCommit={(v) => {
-              // A port outside 1–65535 is left as it was, not put back to
-              // the default.
-              if (v !== null && Number.isInteger(v) && v >= 1 && v <= 65535) setAgentPort(v)
-            }}
-          />
-          <label htmlFor="agenttoken">Token</label>
-          <input
-            id="agenttoken"
-            data-test="agent-token"
-            type="text"
-            spellCheck={false}
-            autoComplete="off"
-            value={agentToken}
-            onChange={(e) => setAgentToken(e.target.value)}
-          />
-          <small data-test="agent-status">
-            {agentLink ? (
-              <b>
-                {AGENT_STATUS[link.status]}
-                {link.status === 'connected' && link.server?.version ? ` (scanruler-mcp ${link.server.version})` : ''}.
-              </b>
-            ) : null}{' '}
-            {link.detail ?? (
-              <>
-                <code>npx -y scanruler-mcp@latest --pair</code> prints the port and the token, and a link
-                that fills them in.
-              </>
-            )}
-          </small>
-        </div>
+        {!DESKTOP_BUILD && (
+          <>
+            <h3>Agents</h3>
+            <label className="checkrow settings-check">
+              <input
+                type="checkbox"
+                data-test="toggle-agent-link"
+                checked={agentLink}
+                onChange={(e) => setAgentLink(e.target.checked)}
+              />
+              <span>
+                <b>Local agent connection</b> — let an AI agent on this computer (Claude Code, Claude
+                Desktop, Cursor …) drive this tab through its ScanRuler tools, the scanruler-mcp server.
+                You watch every step here and can undo it. <b>Your data no longer stays on this
+                computer:</b> what the agent reads — measurements, reports, pictures of the part, file
+                names, notes — is processed by the agent and goes to its model’s provider, unless the
+                model runs on this computer. ScanRuler itself sends nothing anywhere; the connection is
+                to 127.0.0.1.
+              </span>
+            </label>
+            <div className="setting">
+              <label htmlFor="agentport">Port</label>
+              <NumberInput
+                id="agentport"
+                data-test="agent-port"
+                min={1}
+                max={65535}
+                value={agentPort}
+                onCommit={(v) => {
+                  // A port outside 1–65535 is left as it was, not put back to
+                  // the default.
+                  if (v !== null && Number.isInteger(v) && v >= 1 && v <= 65535) setAgentPort(v)
+                }}
+              />
+              <label htmlFor="agenttoken">Token</label>
+              <input
+                id="agenttoken"
+                data-test="agent-token"
+                type="text"
+                spellCheck={false}
+                autoComplete="off"
+                value={agentToken}
+                onChange={(e) => setAgentToken(e.target.value)}
+              />
+              <small data-test="agent-status">
+                {agentLink ? (
+                  <b>
+                    {AGENT_STATUS[link.status]}
+                    {link.status === 'connected' && link.server?.version ? ` (scanruler-mcp ${link.server.version})` : ''}.
+                  </b>
+                ) : null}{' '}
+                {link.detail ?? (
+                  <>
+                    <code>npx -y scanruler-mcp@latest --pair</code> prints the port and the token, and a link
+                    that fills them in.
+                  </>
+                )}
+              </small>
+            </div>
+
+            <h3>Support</h3>
+            <label className="checkrow settings-check">
+              <input
+                type="checkbox"
+                data-test="toggle-support-card"
+                checked={supportCard}
+                onChange={(e) => setSupportCard(e.target.checked)}
+              />
+              <span>
+                <b>Support card</b> — the thank-you in the corner of the stage, with the ways to
+                give something back. Its × closes it for this visit; switched off here it stays
+                away, the big one below with it.
+              </span>
+            </label>
+            <label className="checkrow settings-check">
+              <input
+                type="checkbox"
+                data-test="toggle-support-ask"
+                checked={supportCard && supportAsk && Date.now() >= supportAskOffUntil}
+                disabled={!supportCard}
+                onChange={(e) => setSupportAsk(e.target.checked)}
+              />
+              <span>
+                <b>Big card on saving</b> — the same thank-you in the middle of the screen after a save
+                or an export, at most once in ten minutes. The file does not wait for it. Its "Don't
+                show this again for a week" shows here as off until the week is over.
+              </span>
+            </label>
+          </>
+        )}
 
         <BetaWorkspaces />
-
-        <h3>Support</h3>
-        <label className="checkrow settings-check">
-          <input
-            type="checkbox"
-            data-test="toggle-support-card"
-            checked={supportCard}
-            onChange={(e) => setSupportCard(e.target.checked)}
-          />
-          <span>
-            <b>Support card</b> — the thank-you in the corner of the stage, with the ways to
-            give something back. Its × closes it for this visit; switched off here it stays
-            away, the big one below with it.
-          </span>
-        </label>
-        <label className="checkrow settings-check">
-          <input
-            type="checkbox"
-            data-test="toggle-support-ask"
-            checked={supportCard && supportAsk && Date.now() >= supportAskOffUntil}
-            disabled={!supportCard}
-            onChange={(e) => setSupportAsk(e.target.checked)}
-          />
-          <span>
-            <b>Big card on saving</b> — the same thank-you in the middle of the screen after a save
-            or an export, at most once in ten minutes. The file does not wait for it. Its "Don't
-            show this again for a week" shows here as off until the week is over.
-          </span>
-        </label>
       </div>
     </div>
   )

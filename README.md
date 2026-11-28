@@ -1,11 +1,16 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/scanruler-logo-horizontal-on-dark.svg" />
-  <img src="docs/brand/scanruler-logo-horizontal.svg" alt="ScanRuler by CNC Kitchen" width="420" />
-</picture>
+# Mesh Gauge
 
-# ScanRuler by CNC Kitchen
+Mesh Gauge is an offline Apple Silicon macOS app based on
+[ScanRuler by CNC Kitchen](https://github.com/CNCKitchen/ScanRuler). It keeps
+ScanRuler's measurement workspaces and `.scanruler` project format.
 
-**Use it live at <https://scanruler.com/>** — nothing to install.
+See [Build Mesh Gauge for macOS](desktop/README.md) for the build and launch
+commands. The upstream [MCP server](mcp/README.md) can be run separately with
+ScanRuler in a browser. Mesh Gauge's desktop build keeps agent pairing disabled.
+
+## Upstream ScanRuler documentation
+
+**Use ScanRuler in your browser at <https://scanruler.com/>.**
 
 > **Open source under the AGPL, with commercial licenses available.** Want to
 > build ScanRuler into closed-source software, or host a modified version

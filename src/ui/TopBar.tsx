@@ -20,7 +20,7 @@ import { IMAGE_ACCEPT, SCAN_ACCEPT, isImageFile, isModelFile, isTextureFile } fr
 import { bundleFiles } from '../app/scanFiles'
 import { PROJECT_ACCEPT, PROJECT_EXTENSION, projectStem } from '../core/project/manifest'
 import { holdsProject, isProjectFile } from '../app/useProject'
-import { APP_VERSION } from '../version'
+import { APP_NAME, APP_VERSION, DESKTOP_BUILD } from '../version'
 import type { RecoveryStatus } from '../app/useRecovery'
 
 const GITHUB_URL = 'https://github.com/CNCKitchen/scanruler'
@@ -28,7 +28,8 @@ const GITHUB_URL = 'https://github.com/CNCKitchen/scanruler'
 /** What the GitHub key links to: the whole app, or — with plugins in use,
  *  which are not published there — the app without them. */
 const sourceTitle = () =>
-  plugins().length > 0 ? 'Source code of the open-source core (AGPL-3.0-only) on GitHub' : 'Source code (AGPL-3.0-only) on GitHub'
+  DESKTOP_BUILD ? 'Upstream ScanRuler source on GitHub'
+    : plugins().length > 0 ? 'Source code of the open-source core (AGPL-3.0-only) on GitHub' : 'Source code (AGPL-3.0-only) on GitHub'
 
 const CORE_TABS: { id: Workspace; icon: IconName; label: string; title: string }[] = [
   { id: 'elements', icon: 'wsMeasure', label: '3D Measure', title: 'Fit spheres, cylinders and planes, and measure between them' },
@@ -46,7 +47,7 @@ const workspaceTabs = () => [
 ]
 
 /** The page's own title, while no project is named. */
-const APP_TITLE = 'ScanRuler by CNC Kitchen'
+const APP_TITLE = DESKTOP_BUILD ? APP_NAME : 'ScanRuler by CNC Kitchen'
 
 /** The project's name, typed in place — what Save Project saves it under,
  *  every export is named on and the browser tab reads. Unnamed, those go by
@@ -60,7 +61,7 @@ function ProjectName() {
   const [typed, setTyped] = useState<string | null>(null)
   const dropped = useRef(false)
   useEffect(() => {
-    document.title = name ? `${name} — ScanRuler` : APP_TITLE
+    document.title = name ? `${name} — ${APP_NAME}` : APP_TITLE
   }, [name])
   const shown = typed ?? name ?? ''
   const fallback = projectStem(null, fileName, imageName)
@@ -226,14 +227,14 @@ export function TopBar({
 
   return (
     <header className="top" ref={barRef}>
-      <img className="brandmark" src="/scanruler-mark.svg" alt="" />
+      {DESKTOP_BUILD ? <Icon name="wsMeasure" size={28} /> : <img className="brandmark" src="/scanruler-mark.svg" alt="" />}
       {/* The version rides in the caption, and in the tooltip for the narrow
           layouts that drop the caption: a bug report needs the number, and
           the imprint carries it too. */}
-      <div className="brand" title={`ScanRuler v${APP_VERSION}`}>
-        <b>ScanRuler</b>
+      <div className="brand" title={`${APP_NAME} v${APP_VERSION}`}>
+        <b>{APP_NAME}</b>
         <span>
-          CNC Kitchen · 3D scan analysis ·{' '}
+          {!DESKTOP_BUILD && 'CNC Kitchen · '}3D scan analysis ·{' '}
           <i className="ver" data-test="app-version">
             v{APP_VERSION}
           </i>

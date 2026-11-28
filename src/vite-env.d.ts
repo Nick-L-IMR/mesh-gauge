@@ -4,3 +4,9 @@
 /** `version` from package.json, substituted at build time by vite.config.ts.
  *  Read it through src/version.ts rather than here. */
 declare const __APP_VERSION__: string
+
+type DesktopDownloadState = 'completed' | 'cancelled' | 'interrupted'
+
+interface Window {
+  meshGauge?: { trackDownload: (url: string) => Promise<DesktopDownloadState> }
+}
