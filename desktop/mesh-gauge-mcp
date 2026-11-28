@@ -1,0 +1,5 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+set -eu
+resources=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+ELECTRON_RUN_AS_NODE=1 exec "$resources/../MacOS/Mesh Gauge" "$resources/app/mcp-entry.cjs" "$@"

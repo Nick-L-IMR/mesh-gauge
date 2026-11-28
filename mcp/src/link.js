@@ -170,14 +170,15 @@ export function waitForPage(link, timeoutMs) {
 }
 
 export class PageLink extends Asker {
-  /** @param {{ token: string, origins?: string[], log?: (line: string) => void, version?: string }} options */
-  constructor({ token, origins = [], log = () => {}, version = '' }) {
+  /** @param {{ token: string, origins?: string[], desktopOrigin?: string, log?: (line: string) => void, version?: string }} options */
+  constructor({ token, origins = [], desktopOrigin, log = () => {}, version = '' }) {
     super()
     this.token = token
     /** This server's version, in the page's welcome — the page tells an out
      *  of date server by it (before 0.4.0 the welcome had none). */
     this.version = version
     this.origins = origins
+    this.desktopOrigin = desktopOrigin
     this.log = log
     /** The other copies relaying through this one. */
     this.peers = new Set()
@@ -193,8 +194,10 @@ export class PageLink extends Asker {
       // Raised to MAX_PAYLOAD for a connection once its hello is taken.
       maxPayload: HELLO_PAYLOAD,
       verifyClient: ({ origin }, done) => {
-        if (!originAllowed(origin, this.origins)) {
-          this.log(`Refused a page from ${origin}: not an allowed origin (see --allow-origin).`)
+        // Desktop peers use the token and omit Origin. Only the app may say a page hello.
+        const allowed = this.desktopOrigin ? !origin || origin === this.desktopOrigin : originAllowed(origin, this.origins)
+        if (!allowed) {
+          this.log(`Refused a page from ${origin}: not an allowed origin.`)
           done(false, 403, 'Origin not allowed')
         } else if (this.waiting.size >= WAITING_MOST) done(false, 503, 'Too many connections waiting')
         else done(true)
@@ -282,8 +285,12 @@ export class PageLink extends Asker {
     }
     const hello = message.hello
     if (!hello || typeof hello !== 'object') return refuse(CLOSE.noHello, 'The page did not say hello.')
+    if (this.desktopOrigin && origin !== this.desktopOrigin) return refuse(CLOSE.origin, 'Open Mesh Gauge to pair with this server.')
     if (hello.token !== this.token) {
-      return refuse(CLOSE.badToken, 'The pairing token does not match — copy it again from `npx -y scanruler-mcp@latest --pair` into ScanRuler’s Settings.')
+      const message = this.desktopOrigin
+        ? 'The pairing token does not match. In Mesh Gauge, choose Settings → Agents → Connect Bundled Server again.'
+        : 'The pairing token does not match — copy it again from `npx -y scanruler-mcp@latest --pair` into ScanRuler’s Settings.'
+      return refuse(CLOSE.badToken, message)
     }
     if (this.socket && this.socket.readyState === this.socket.OPEN) {
       return refuse(CLOSE.taken, 'Another ScanRuler tab is connected to this agent already — close the connection there first.')

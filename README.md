@@ -5,8 +5,8 @@ Mesh Gauge is an offline Apple Silicon macOS app based on
 ScanRuler's measurement workspaces and `.scanruler` project format.
 
 See [Build Mesh Gauge for macOS](desktop/README.md) for the build and launch
-commands. The upstream [MCP server](mcp/README.md) can be run separately with
-ScanRuler in a browser. Mesh Gauge's desktop build keeps agent pairing disabled.
+commands and agent pairing. The app bundles the [MCP server](mcp/README.md)
+for local agents to launch.
 
 ## Upstream ScanRuler documentation
 

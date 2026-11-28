@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const { app, BrowserWindow, dialog, Menu, net, protocol, session, shell } = require('electron')
+const { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, net, protocol, session, shell } = require('electron')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
+const { origin, configDir, port } = require('./pairing.cjs')
 
 const scheme = 'mesh-gauge'
-const home = `${scheme}://app/`
+const home = `${origin}/`
 const assets = path.join(__dirname, 'web')
 const wasmWorker = /^assets\/(meshWorker|reWorker|reHelperWorker)-[^/]+\.js$/
 const csp = [
@@ -14,7 +15,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' data: blob:",
+  "connect-src 'self' data: blob: ws://127.0.0.1:*",
   "media-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -100,7 +101,18 @@ function projectButton(name) {
 app.whenReady().then(() => {
   protocol.handle(scheme, serveAsset)
   session.defaultSession.webRequest.onBeforeRequest(({ url }, callback) => {
-    callback({ cancel: /^(https?|wss?):/.test(url) })
+    const pairingSocket = /^ws:\/\/127\.0\.0\.1:\d+\/$/.test(url)
+    callback({ cancel: !pairingSocket && /^(https?|wss?):/.test(url) })
+  })
+  ipcMain.handle('mesh-gauge:copy-mcp-config', (event) => {
+    if (event.senderFrame?.url !== home) throw new Error('Mesh Gauge window required.')
+    const command = path.join(process.resourcesPath, 'mesh-gauge-mcp')
+    clipboard.writeText(JSON.stringify({ mcpServers: { 'mesh-gauge': { command } } }, null, 2))
+  })
+  ipcMain.handle('mesh-gauge:mcp-pairing', async (event) => {
+    if (event.senderFrame?.url !== home) throw new Error('Mesh Gauge window required.')
+    const { loadConfig } = await import('./mcp/src/config.js')
+    return { port, token: loadConfig(configDir).token }
   })
   session.defaultSession.on('will-download', (_event, item, contents) => {
     item.setSaveDialogOptions({ title: 'Save from Mesh Gauge' })

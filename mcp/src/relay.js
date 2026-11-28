@@ -119,10 +119,10 @@ export class PeerLink extends Asker {
 export class SharedLink extends EventEmitter {
   /**
    * @param {{ http: import('node:http').Server, port: number, token: string,
-   *   version?: string, origins?: string[], log?: (line: string) => void,
+   *   version?: string, origins?: string[], desktopOrigin?: string, log?: (line: string) => void,
    *   retryMs?: number }} options
    */
-  constructor({ http, port, token, version = '', origins = [], log = () => {}, retryMs = RETRY_MS }) {
+  constructor({ http, port, token, version = '', origins = [], desktopOrigin, log = () => {}, retryMs = RETRY_MS }) {
     super()
     this.http = http
     this.port = port
@@ -132,7 +132,7 @@ export class SharedLink extends EventEmitter {
     this.retryMs = retryMs
     this.role = 'none'
     this.error = null
-    this.holder = new PageLink({ token, origins, log, version })
+    this.holder = new PageLink({ token, origins, desktopOrigin, log, version })
     this.holder.attach(http)
     this.peer = null
     this.timer = null

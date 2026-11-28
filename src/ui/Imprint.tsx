@@ -37,7 +37,10 @@ export function ImprintModal() {
               copyright Stefan Hermann (CNC Kitchen). The desktop and branding changes are
               dated November 28, 2026. Mesh Gauge is licensed under the GNU AGPL-3.0-only.
             </p>
-            <p>Files are processed on this Mac. This app stores preferences and project recovery copies locally.</p>
+            <p>
+              Mesh Gauge processes files and stores preferences and recovery copies on this Mac.
+              If you connect an agent, its model provider may receive what the agent reads.
+            </p>
           </>
         ) : (
           <>

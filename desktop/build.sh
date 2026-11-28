@@ -20,7 +20,11 @@ iconutil -c icns "$iconset" -o "$build/MeshGauge.icns"
 VITE_MESH_GAUGE=1 npm run build -- --outDir "$build/web"
 rsync -r --exclude=/scanruler-mark.svg --exclude=/favicon.svg --exclude=/favicon.ico --exclude=/_headers "$build/web/" "$stage/web/"
 cp LICENSE "$stage/"
-cp desktop/main.cjs desktop/preload.cjs "$stage/"
+cp desktop/main.cjs desktop/preload.cjs desktop/pairing.cjs desktop/mcp-entry.cjs "$stage/"
+mkdir "$stage/mcp"
+cp mcp/package.json mcp/package-lock.json mcp/LICENSE "$stage/mcp/"
+cp -R mcp/src "$stage/mcp/"
+npm --prefix "$stage/mcp" ci --omit=dev --no-audit --no-fund
 node --input-type=module - "$stage" <<'JS'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -36,7 +40,8 @@ JS
 
 npm exec --yes --package=@electron/packager@20.3.1 -- electron-packager "$stage" 'Mesh Gauge' \
   --platform=darwin --arch=arm64 --electron-version=45.5.0 --out="$output" \
-  --app-bundle-id=org.mesh-gauge.desktop --icon="$build/MeshGauge.icns" --no-asar --no-prune
+  --app-bundle-id=org.mesh-gauge.desktop --icon="$build/MeshGauge.icns" --no-asar --no-prune \
+  --extra-resource=desktop/mesh-gauge-mcp
 
 app="$output/Mesh Gauge-darwin-arm64/Mesh Gauge.app"
 # Packager strips the original bundle resource seals. Sign the nested code

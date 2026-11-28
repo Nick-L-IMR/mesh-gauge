@@ -1399,7 +1399,7 @@ function Workbench() {
   const agentPort = usePrefs((s) => s.agentPort)
   const agentToken = usePrefs((s) => s.agentToken)
   useEffect(() => {
-    takePairingLink()
+    if (!DESKTOP_BUILD) takePairingLink()
   }, [])
   useEffect(() => {
     if (!agentLink) return
@@ -1949,7 +1949,7 @@ function Workbench() {
       {!DESKTOP_BUILD && <SupportAsk />}
       <SettingsModal />
       <UnitsModal />
-      {!DESKTOP_BUILD && <AgentDataWarning />}
+      <AgentDataWarning />
       <ImprintModal />
     </div>
   )

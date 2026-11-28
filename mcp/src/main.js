@@ -118,7 +118,7 @@ function join2(a, b) {
 
 const log = (line) => process.stderr.write(`[scanruler-mcp] ${line}\n`)
 
-export async function main(argv = process.argv.slice(2)) {
+export async function main(argv = process.argv.slice(2), { desktop } = {}) {
   const { values } = parseArgs({
     args: argv,
     options: {
@@ -140,6 +140,9 @@ export async function main(argv = process.argv.slice(2)) {
     },
     strict: true,
   })
+  if (desktop && (values.serve || values.app || values['allow-origin'] || values.engine || values.headless)) {
+    throw new Error('The bundled connector only pairs with Mesh Gauge.')
+  }
   if (values.help) {
     process.stderr.write(HELP)
     return
@@ -162,10 +165,12 @@ export async function main(argv = process.argv.slice(2)) {
   const token = process.env.SCANRULER_MCP_TOKEN || config.token
   const app = values.app ?? (values.serve ? `http://127.0.0.1:${port}/` : HOSTED_APP)
   const pairing = `${app.replace(/#.*$/, '')}#agent=${port}:${token}`
-  const connectHelp = () =>
+  const connectHelp = () => desktop
+    ? 'In Mesh Gauge, open Settings → Agents and choose Connect Bundled Server. Accept the data-sharing prompt if it appears.'
+    :
     `Open ScanRuler — ${app} — in Chrome, Edge or Firefox and either open this pairing link once: ${pairing} — or in ScanRuler go to Settings → Agents, switch on "Local agent connection", and enter port ${port} and token ${token}. The first time, ScanRuler warns that what the agent reads goes to the agent and its model, and connects only once the warning is accepted.`
   if (values.pair) {
-    process.stdout.write(`Port:  ${port}\nToken: ${token}\nLink:  ${pairing}\n`)
+    process.stdout.write(`Port:  ${port}\nToken: ${token}\n${desktop ? 'Open Mesh Gauge → Settings → Agents.' : `Link:  ${pairing}`}\n`)
     return
   }
 
@@ -188,9 +193,13 @@ export async function main(argv = process.argv.slice(2)) {
     if (!origin) throw new Error(`--allow-origin ${url} is not a URL.`)
     return origin
   })
-  const http = httpServer({ serve: values.serve, allowOrigin: (origin) => originAllowed(origin, origins), version: VERSION })
+  const http = httpServer({
+    serve: values.serve,
+    allowOrigin: (origin) => desktop ? origin === desktop.origin : originAllowed(origin, origins),
+    version: VERSION,
+  })
   // The port, or — when another copy holds it — the relay through that one.
-  const link = new SharedLink({ http, port, token, version: VERSION, origins, log })
+  const link = new SharedLink({ http, port, token, version: VERSION, origins, desktopOrigin: desktop?.origin, log })
   link.on('role', (role) =>
     log(role === 'holder'
       ? `Listening for the ScanRuler page on ws://127.0.0.1:${port}/${values.serve ? `, serving ${values.serve} at http://127.0.0.1:${port}/` : ''}.`
@@ -207,7 +216,7 @@ export async function main(argv = process.argv.slice(2)) {
     serverInfo: () => ({ name: 'scanruler-mcp', version: VERSION, ...updates.info(), port, role: link.role, ...(link.role === 'relay' ? { holder: { version: link.holderVersion ?? null } } : {}), tools, outDir, config: config.file, ...(trace ? { trace: trace.file } : {}), ...(link.error ? { error: link.error } : {}) }),
     remembered: { load: () => loadRemembered(), save: (commands) => saveRemembered(commands) },
     folderStore: { load: () => loadFolders(), save: (folders) => saveFolders(folders), loadProject: () => loadLastProject(), saveProject: (project) => saveLastProject(project) },
-    openPage: () => openInBrowser(pairing),
+    openPage: desktop?.openPage ?? (() => openInBrowser(pairing)),
     tools,
     log,
     trace,

@@ -9,6 +9,8 @@ saves carry the same number as `appVersion`. How a release is cut is in
 
 - **Mesh Gauge for macOS** (2026-11-28). Package the measurement workspaces
   and their workers as a standalone, offline Apple Silicon app.
+- **Desktop agent pairing** (2026-11-28). Bundle the MCP server and add
+  opt-in pairing and client configuration under Settings → Agents.
 
 ## 0.11.3 — 2026-11-27
 

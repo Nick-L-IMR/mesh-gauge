@@ -89,6 +89,7 @@ function BetaWorkspaces() {
 }
 
 export function SettingsModal() {
+  const [desktopAgentNote, setDesktopAgentNote] = useState('')
   const open = usePrefs((s) => s.settingsOpen)
   const close = usePrefs((s) => s.openSettings)
   const uiTheme = usePrefs((s) => s.uiTheme)
@@ -508,6 +509,40 @@ export function SettingsModal() {
           </span>
         </label>
 
+        {DESKTOP_BUILD && (
+          <>
+            <h3>Agents</h3>
+            <p>Copy the configuration to your MCP client. Then connect Mesh Gauge to the bundled server.</p>
+            <div className="keys">
+              <button data-test="copy-mcp-config" onClick={async () => {
+                try {
+                  await window.meshGauge!.copyMcpConfig()
+                  setDesktopAgentNote('Configuration copied.')
+                } catch {
+                  setDesktopAgentNote('Could not copy the MCP configuration.')
+                }
+              }}>Copy MCP Configuration</button>
+              <button data-test="connect-bundled-mcp" onClick={async () => {
+                setDesktopAgentNote('')
+                if (agentLink) {
+                  setAgentLink(false)
+                  return
+                }
+                try {
+                  const { port, token } = await window.meshGauge!.mcpPairing()
+                  setAgentPort(port)
+                  setAgentToken(token)
+                  setAgentLink(true)
+                } catch {
+                  setDesktopAgentNote('Could not read the bundled MCP server’s pairing settings.')
+                }
+              }}>{agentLink ? 'Disconnect Agent' : 'Connect Bundled Server'}</button>
+            </div>
+            <p className="dim" data-test="agent-status" role="status">
+              {desktopAgentNote || link.detail || AGENT_STATUS[link.status]}
+            </p>
+          </>
+        )}
         {!DESKTOP_BUILD && (
           <>
             <h3>Agents</h3>

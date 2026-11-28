@@ -15,6 +15,8 @@ ipcRenderer.on('mesh-gauge:download-finished', (_event, url, state) => {
 })
 
 contextBridge.exposeInMainWorld('meshGauge', {
+  copyMcpConfig: () => ipcRenderer.invoke('mesh-gauge:copy-mcp-config'),
+  mcpPairing: () => ipcRenderer.invoke('mesh-gauge:mcp-pairing'),
   trackDownload(url) {
     return new Promise((resolve) => {
       const startDeadline = setTimeout(() => {

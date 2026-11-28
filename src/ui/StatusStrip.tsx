@@ -55,6 +55,12 @@ export function StatusStrip() {
   const done = elements.filter((e) => e.fit)
   const dimensions = useStore((s) => s.dimensions)
 
+  const localNote = agentConnected ? (
+    <>AGENT CONNECTED<span className="ltxt"> · WHAT IT READS GOES TO ITS AI MODEL</span></>
+  ) : (
+    <>LOCAL ONLY<span className="ltxt"> · {DESKTOP_BUILD ? 'FILES STAY ON THIS MAC' : 'FILES NEVER LEAVE YOUR BROWSER'}</span></>
+  )
+
   return (
     <footer className="strip">
       <div data-test="app-activity-state" role="status">
@@ -89,18 +95,10 @@ export function StatusStrip() {
         § <span className="btxt">{DESKTOP_BUILD ? 'ABOUT' : 'IMPRINT'}</span>
       </button>
       {DESKTOP_BUILD ? (
-        <div data-test="local-note">LOCAL ONLY<span className="ltxt"> · FILES STAY ON THIS MAC</span></div>
-      ) : <a href="https://www.cnckitchen.com" target="_blank" rel="noreferrer" data-test="local-note">
-        {agentConnected ? (
-          <>
-            AGENT CONNECTED<span className="ltxt"> · WHAT IT READS GOES TO ITS AI MODEL</span>
-          </>
-        ) : (
-          <>
-            LOCAL ONLY<span className="ltxt"> · FILES NEVER LEAVE YOUR BROWSER</span>
-          </>
-        )}
-      </a>}
+        <div data-test="local-note">{localNote}</div>
+      ) : (
+        <a href="https://www.cnckitchen.com" target="_blank" rel="noreferrer" data-test="local-note">{localNote}</a>
+      )}
     </footer>
   )
 }

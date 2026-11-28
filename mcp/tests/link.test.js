@@ -84,6 +84,32 @@ test('a page with the wrong token is turned away, and told why', async () => {
   assert.equal(link.connected, false)
 })
 
+test('the bundled connector accepts Mesh Gauge and token-authenticated relays only', async (t) => {
+  const desktopOrigin = 'mesh-gauge://app'
+  const desktop = new PageLink({ token: TOKEN, desktopOrigin })
+  const listener = httpServer({})
+  desktop.attach(listener)
+  t.after(() => {
+    desktop.close()
+    listener.close()
+  })
+  await new Promise((resolve) => listener.listen(0, '127.0.0.1', resolve))
+  const address = listener.address().port
+
+  for (const origin of ['https://scanruler.com', 'http://127.0.0.1:7318', 'null', 'mesh-gauge://other']) {
+    assert.equal((await fakePage(address, { token: TOKEN, origin })).code, 403)
+  }
+  assert.equal((await fakePage(address, { token: TOKEN, origin: null })).code, CLOSE.origin)
+  assert.equal((await fakePage(address, { token: 'wrong', origin: desktopOrigin })).code, CLOSE.badToken)
+
+  const page = await fakePage(address, { token: TOKEN, origin: desktopOrigin })
+  assert.ok(page.welcome)
+  const peer = new PeerLink({ port: address, token: TOKEN })
+  t.after(() => peer.close())
+  assert.deepEqual(await peer.connect(), { ok: true })
+  assert.equal(peer.connected, true)
+})
+
 test('one page at a time; runs go to it, bytes both ways, errors as they came', async () => {
   const one = await fakePage(port, {
     token: TOKEN,

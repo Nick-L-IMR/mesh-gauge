@@ -34,7 +34,7 @@
 
 import { plugins } from '../plugins/registry'
 import { useStore } from '../state/store'
-import { APP_VERSION } from '../version'
+import { APP_NAME, APP_VERSION, DESKTOP_BUILD } from '../version'
 import { useAgentLink } from './agentLink'
 import { decoder, encode, type Message } from './framing'
 import { sceneOf } from './host'
@@ -86,7 +86,7 @@ const fetchHello = (url: string): Promise<boolean> =>
 /** Whether this page is itself on this computer — a dev server, the
  *  server's --serve — and needs nobody's leave to reach it. */
 const onThisComputer = () =>
-  typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  DESKTOP_BUILD || (typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname))
 
 /** Whether the browser has been told to keep this site off this computer:
  *  the permission behind Local Network Access, where it can be read. */
@@ -208,7 +208,7 @@ export function startBridge({ port, token, socket = (url) => new WebSocket(url),
     here.onopen = () =>
       send({
         hello: {
-          app: 'ScanRuler',
+          app: APP_NAME,
           version: APP_VERSION,
           token,
           commands: listCommands(),
@@ -233,6 +233,8 @@ export function startBridge({ port, token, socket = (url) => new WebSocket(url),
         useAgentLink.setState({ status: 'refused', detail: refusal ?? 'The agent turned this page away.' })
       } else if (useAgentLink.getState().status === 'connected') {
         useAgentLink.setState({ status: 'waiting', detail: 'The agent went away.' })
+      } else if (DESKTOP_BUILD) {
+        useAgentLink.setState({ status: 'waiting', detail: `Waiting for an agent to start the bundled MCP server on port ${port}.` })
       }
       refusal = null
       timer = setTimeout(() => void connect(), retryDelay(attempt++))

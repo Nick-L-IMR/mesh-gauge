@@ -4,7 +4,7 @@
 
 Mesh Gauge packages the ScanRuler frontend, mesh workers and CAD kernels in an
 offline Apple Silicon app. It can open and save the same `.scanruler` format as
-ScanRuler. The desktop build keeps model files and project recovery on the Mac.
+ScanRuler. The desktop build processes model files and stores project recovery on the Mac.
 External documentation links open in the system browser.
 
 ## Build and run
@@ -25,6 +25,24 @@ first argument to build alongside an existing bundle.
 Use the File menu, toolbar or drag and drop to open a scan, a 2D image or a
 project. Save Project writes a portable project archive. The associated CAD
 kernel and worker assets are separate files in the bundle's Resources directory.
+
+## Pair with an agent
+
+1. In Mesh Gauge, go to **Settings → Agents → Copy MCP Configuration**. Add
+   the `mesh-gauge` entry to your client's MCP settings and reload the client.
+   Clients that ask for a command can use the absolute path from that entry.
+2. Select **Connect Bundled Server** in Mesh Gauge and accept the data-sharing
+   prompt. Wait for the app to show **Agent connected**. The agent can then
+   call `scanruler_status` and the measurement tools.
+3. Select **Disconnect Agent** in the same panel when finished.
+
+The client starts `Mesh Gauge.app/Contents/Resources/mesh-gauge-mcp` over
+stdio. The launcher uses the app's bundled runtime and server dependencies.
+It listens on `127.0.0.1:7318` for the app and uses a separate per-user pairing
+token. Keep the app at the path registered with the MCP client.
+
+The app connects to a helper on this Mac. A remote model provider may receive
+files and results that the agent reads.
 
 Based on [ScanRuler](https://github.com/CNCKitchen/ScanRuler) by Stefan Hermann
 (CNC Kitchen). Desktop changes are licensed under the [GNU AGPL-3.0-only](../LICENSE).

@@ -8,5 +8,9 @@ declare const __APP_VERSION__: string
 type DesktopDownloadState = 'completed' | 'cancelled' | 'interrupted'
 
 interface Window {
-  meshGauge?: { trackDownload: (url: string) => Promise<DesktopDownloadState> }
+  meshGauge?: {
+    trackDownload: (url: string) => Promise<DesktopDownloadState>
+    copyMcpConfig: () => Promise<void>
+    mcpPairing: () => Promise<{ port: number; token: string }>
+  }
 }

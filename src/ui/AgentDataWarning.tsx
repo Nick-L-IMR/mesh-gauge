@@ -6,6 +6,7 @@
 // answer "yes" is remembered in this browser.
 
 import { usePrefs } from '../state/prefsStore'
+import { APP_NAME, DESKTOP_BUILD } from '../version'
 import { useDismiss } from './useDismiss'
 
 export function AgentDataWarning() {
@@ -31,19 +32,18 @@ export function AgentDataWarning() {
           </button>
         </div>
         <p>
-          Without an agent, everything stays in this browser. With one connected, what the agent
+          Without an agent, everything stays {DESKTOP_BUILD ? 'on this Mac' : 'in this browser'}. With one connected, what the agent
           reads — measurements, reports, pictures of the part, file names, notes, and any file it
           opens itself — is processed by the agent and the AI model behind it. <b>Unless that model
           runs on this computer, all of this goes to the model’s provider</b>, under that provider’s
           terms.
         </p>
         <p>
-          ScanRuler itself sends nothing anywhere: the connection only reaches the agent’s helper on
-          this computer. Don’t connect an agent while you work on parts you may not share with its
+          {APP_NAME} connects to the agent’s helper on this computer. Don’t connect an agent while you work on parts you may not share with its
           provider.
         </p>
         <p className="dim">
-          Asked once in this browser. Settings → Agents switches the connection off at any time.
+          Asked once {DESKTOP_BUILD ? 'on this Mac' : 'in this browser'}. Settings → Agents switches the connection off at any time.
         </p>
         <div className="modalfoot">
           <button data-test="agent-data-decline" onClick={() => answer(false)}>
